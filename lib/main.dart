@@ -90,6 +90,48 @@ class _LoaderHomeState extends State<LoaderHome> {
     }
   }
 
+  Future<void> openExecuteFlow() async {
+    if (package == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Import a .yourclaim mod first.')),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: panel,
+        title: const Text('SELECT A MOD'),
+        content: ListTile(
+          leading: const Icon(Icons.extension, color: red),
+          title: Text(package!.name),
+          subtitle: Text('v${package!.version} • ${package!.id}'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('CANCEL'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('EXECUTE'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Mod selected. The Geometry Dash runtime is not connected yet, so it was not executed.'),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -171,6 +213,17 @@ class _LoaderHomeState extends State<LoaderHome> {
           child: Text(error!, style: const TextStyle(color: Colors.orangeAccent)),
         )),
       ],
+      const SizedBox(height: 18),
+      OutlinedButton.icon(
+        onPressed: openExecuteFlow,
+        icon: const Icon(Icons.play_arrow),
+        label: const Text('EXECUTE A MOD'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: const BorderSide(color: red),
+          minimumSize: const Size.fromHeight(54),
+        ),
+      ),
       const SizedBox(height: 18),
       const Text('LOADER STATUS', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white70)),
       const SizedBox(height: 8),
