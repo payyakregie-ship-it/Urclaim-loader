@@ -32,8 +32,22 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Build ARM32 and ARM64 APK
-        run: flutter build apk --release --target-platform android-arm,android-arm64
+      - name: Build ARM32 and ARM64 APK (retry temporary dependency rate limits)
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4; do
+            echo "APK build attempt $attempt of 4"
+            if flutter build apk --release --target-platform android-arm,android-arm64; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              wait_seconds=$((attempt * 30))
+              echo "Build failed; waiting ${wait_seconds}s before retrying."
+              sleep "$wait_seconds"
+            fi
+          done
+          echo "APK build failed after 4 attempts."
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
