@@ -24,6 +24,11 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # flutter create generates a sample test that targets its own template app.
+      # This project supplies its own entry point, so remove that unrelated sample.
+      - name: Remove generated sample test
+        run: rm -f test/widget_test.dart
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
